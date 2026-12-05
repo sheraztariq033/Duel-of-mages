@@ -1,0 +1,1525 @@
+AETHERCROWN: Duel of the Last Mages
+Master Game Design Document (GDD) — Volume 1
+1v1 magic duel game with a bot-filled Battle Royale mode. Built in Unity, with AI-assisted content generation.
+0. Read This First: What This Document Is
+This is a living design bible. A real 1,000-page GDD is written over months, so this one is delivered in parts:
+• Part 1 (this section): vision, story, core gameplay, physics, aura/suspense, audio, graphics pipeline, tier system.
+• Part 2: the 1,000-spell system, the 15 Ultra-Max God spells, the 50 God spells.
+• Part 3: the 100 Devastating spells, Battle Royale, bots, drops, Unity architecture and code.
+Ask for more volumes at any time (full spell encyclopedia, level design, UI screens, quest scripts, and so on).
+Honest notes about the tools
+1.  You cannot "force" an AI tool to produce realistic graphics with one command. Realism comes from a pipeline: good prompts for concept art, a high-quality render setup (URP or HDRP), VFX Graph particles, post-processing, and strong lighting. Section 7 gives you that pipeline and ready-to-paste prompts.
+2.  I am not certain which exact product "Unity Spark" refers to. This document assumes Unity 6 with its AI/assistant tools and a Google AI model (Gemini in Google AI Studio) for text, prompts, and concept art. All instructions work with any code-generating assistant.
+3.  Copyright: every spell, character, place, and term in this document is original. Inspiration from fantasy as a genre (fire, lightning, summoning, time magic, curses) is fine; copying named spells or characters from existing novels, films, or games is not. Section 8 includes an "originality rule" you should follow when you add your own spells.
+4.  "Real human physics" is implemented as physically-inspired simulation: real formulas for momentum, projectile drag, impact force, heat, and blast pressure, scaled so the game stays fun and playable.
+1. Vision and Design Pillars
+Elevator pitch: Two mages enter a ruined arena under a dying sky. Every spell has weight, sound, and consequence. Stone cracks, bodies are thrown, air screams. Win by out-thinking, out-casting, and out-surviving your opponent. When you want chaos, enter the Battle Royale: 30 mages (you plus 29 bots) fighting on a collapsing island while the world itself turns hostile.
+Pillars
+1.  Weight and consequence. Every spell visibly and audibly affects the world (craters, burning ground, shattered pillars, shockwaves).
+2.  Easy to learn, deep to master. Anyone can cast in 10 seconds. Mastery comes from combos, timing, and reading the opponent's aura.
+3.  Suspense over spam. Big spells need charge-up, chanting, and commitment. The opponent can hear and see them coming and must react.
+4.  Physics-driven spectacle. Impacts are computed, not scripted. The same spell behaves differently on stone, ice, water, and wood.
+5.  A world with a story. Spells have lore. Drops have history. The arena remembers past duels.
+Target platforms and scope
+• PC first (mouse/keyboard and controller), then mobile as a stretch goal.
+• Modes: Duel (1v1 vs. bot or human), Battle Royale (1 player + 29 bots), Training Grounds, Story Trials (solo).
+2. Story and World
+2.1 The World: Veyrath
+Thousands of years ago, the sky of Veyrath was split by a falling star called the Aethercrown, a crystalline mass that bleeds raw magical energy (aether) into the land. Wherever its fragments fell, Wells formed, places where aether pools and magic becomes possible.
+The Crown never stopped falling. It is a slow, endless collision. Every year the sky cracks a little more. Scholars say that when it finally lands, Veyrath will be unmade.
+2.2 The Factions (all original)
+Faction
+Philosophy
+Magic Style
+Home
+The Emberhold
+Power is purified by suffering
+Fire, forge, blast
+Cinder Reach (volcanic plateau)
+The Tidewrights
+Everything flows; resist nothing
+Water, ice, pressure
+Saltglass Archipelago
+The Stormwardens
+Order is imposed by thunder
+Lightning, wind, sound
+Skyspire Peaks
+The Rootbound
+Life outlasts every empire
+Plants, poison, healing, beasts
+The Verdant Maw
+The Hollow Choir
+Death is a doorway, not an end
+Shadow, curses, spirits
+The Lantern Catacombs
+The Gravewind Order
+Time is a wound to be closed
+Time, gravity, space
+The Clockless City
+The Unbound
+No master, no school
+Any (rogue casters)
+Everywhere and nowhere
+2.3 The Player Character
+You are a Witherborn, a mage whose magic was supposed to die with the old Wells. When you were a child, your village was swallowed by a crack in the sky. You survived because the Crown's light chose to burn into your chest. You now carry an Aura Core, a living ember that lets you learn spells by surviving them.
+Character customization: name, appearance, robe style, staff or bare-handed focus, starting faction (changes the first 10 spells).
+2.4 Story Structure (Solo Story Trials)
+Prologue: The Falling Hour. Tutorial duel against your mentor, Maren Ashvale, a washed-up Emberhold duelist. She teaches basic casting, then collapses as a crack in the sky tears her home apart.
+Act I: The Seven Wells. You travel to the seven Wells to learn the core schools. Each Well has a Warden Duel (boss-level 1v1).
+1.  Cinder Reach: Warden Kael Dunmarrow (fire)
+2.  Saltglass: Warden Ilsa Quenmoor (water/ice)
+3.  Skyspire: Warden Thoren Vaskai (lightning)
+4.  Verdant Maw: Warden Oda Greenmantle (nature)
+5.  Lantern Catacombs: Warden The Pale Cantor (shadow)
+6.  Clockless City: Warden Vessa Tern (time/gravity)
+7.  The Splinter Fields: Warden Nameless, who is your own reflection (twist foreshadowing)
+Act II: The Tournament of Ash. An ancient contest, the Crownfall Tournament, is revealed to be a ritual: the last mage standing becomes the Crownbearer, who can hold the falling star in place with their own life. Every faction cheats. Allies betray you. Maren is revealed alive, working for the Hollow Choir.
+Act III: The Crownbearer. You learn the Crown cannot be held forever. The true choice: sacrifice yourself to hold it (Ending A), shatter it and let magic die (Ending B), or merge with it and become the new sky (Ending C, secret, requires all 15 Ultra-Max God spells).
+2.5 Key Supporting Characters
+• Maren Ashvale: mentor, secret traitor, tragic; motivated by saving her dying daughter.
+• Rook: a cynical bot-turned-sentient training dummy who becomes your companion and comic relief.
+• The Archivist: a voiceless presence who delivers lore through floating books (used for drop item descriptions).
+• Emperor Voss Calderine: the tournament's host; secretly wants the Crown's death to end his own curse.
+2.6 Lore Hooks Used in the Game
+Every spell, drop, and arena has a one-line lore tag. Example: "Cinderfall Lance: first cast by Kael Dunmarrow the day his brother burned. He has never explained why it flies so straight."
+3. Core Gameplay: 1v1 Duel
+3.1 Match Rules
+• 1v1, best of 3 rounds (default), 90 seconds per round plus sudden death.
+• Each mage has Health (HP), Mana (MP), Focus (stagger resistance), and Aura (a charge meter that powers big spells).
+• Arena sizes: Small (30m), Medium (60m), Large (100m).
+3.2 Stats (defaults)
+Stat
+Value
+Notes
+HP
+1000
+Physical-scaled damage; a god spell can take 40-70%
+MP
+500
+Regens 12/sec; drains faster while sprinting
+Focus
+200
+Breaks when hit; broken Focus interrupts casts
+Aura
+0-100
+Builds from dealing/receiving damage and perfect dodges
+Move speed
+6 m/s walk, 9 m/s sprint
+Realistic human range (sprint ~9 m/s is athletic)
+3.3 Controls (designed to be easy)
+Keyboard/mouse:
+• WASD: move. Space: dodge-roll. Shift: sprint.
+• Mouse: aim. Left click: cast spell in Slot 1 (quick). Right click: block/ward.
+• Keys 1-6: spell slots. Hold a key to charge. Release to cast.
+• Q: switch spell loadout page. E: interact/pick up drop. R: Ultimate (needs 100 Aura).
+Controller: triggers for cast, bumpers for slot swap, face buttons for dodge/block.
+Casting styles (player chooses):
+1.  Quick-cast: press key, spell fires instantly (beginner).
+2.  Chant-cast: hold key, character chants; longer chant = stronger spell (suspense mode).
+3.  Sigil-cast (advanced): draw a shape with the mouse to cast (e.g., triangle = fire lance). Gives +15% power.
+3.4 The Loadout
+• 6 active spell slots (3 attack, 1 defense, 1 mobility, 1 utility).
+• 1 Ultimate slot (God or Ultra-Max, gated by Aura).
+• Loadouts saved in profiles. In Battle Royale, loadouts are replaced by drops.
+3.5 Spell Anatomy
+Every spell is a data object with:
+• Name, school, tier, lore line
+• Mana cost, cast time (chant duration), cooldown
+• Delivery type: projectile, beam, area, self-buff, summon, curse, trap, wall
+• Damage type: fire, cold, lightning, force, poison, shadow, spirit, time, gravity, pure aether
+• Physics profile: mass, velocity, blast radius, impulse, heat output
+• Visual and audio profile
+• Counter-play note (every spell must have a way to beat it)
+3.6 Counter-Play Rules
+No spell is unbeatable. Rules:
+1.  Any projectile can be dodged, blocked, or reflected by a matching ward.
+2.  Any area spell has a telegraph: ground glow, sound, and sky change (0.8-4 seconds depending on tier).
+3.  God-tier spells have a vulnerability window: the caster's Focus drops to 0 during the chant.
+4.  Ultra-Max spells can be interrupted by any damage during the first half of the chant.
+3.7 Status Effects
+Burning, Soaked, Frozen, Shocked, Poisoned, Cursed, Bleeding, Slowed (time), Weighted (gravity), Silenced, Rooted, Blinded, Hexed, Marked, Warded, Hasted, Regenerating.
+Elemental interactions (examples):
+• Soaked + Lightning = chain shock (+60% damage, spreads to nearby targets).
+• Soaked + Frost = Frozen solid (immobile for 2s).
+• Oil/Plant + Fire = spreading fire field.
+• Frozen + Force = shatter (bonus damage and knockback).
+• Poison + Heat = toxic cloud.
+4. Physics: "Real Human Physics" Implementation
+Unity's PhysX handles rigid bodies, but you must feed it realistic values. Use real units: 1 Unity unit = 1 meter, 1 kg = 1 mass unit.
+4.1 Human Body Reference Values
+Property
+Value
+Player mass
+75 kg
+Height
+1.75 m
+Jump height (no magic)
+~0.5 m
+Sprint
+9 m/s
+Fall damage threshold
+3 m (≈ 7.7 m/s impact)
+Gravity
+9.81 m/s²
+4.2 Core Formulas Used
+Momentum and impulse: p = m × v, J = F × Δt. Knockback velocity applied to a 75 kg character from an impulse J is Δv = J / 75.
+Kinetic energy: KE = ½ m v². Used to scale impact damage. Damage = k × KE, where k is tuned per damage type.
+Projectile with drag: F_drag = ½ ρ Cd A v². Air density ρ = 1.225 kg/m³. Lets lighter spells (fire bolts) decelerate while dense ones (stone spears) keep their speed.
+Blast overpressure (explosions): simplified scaled-distance model Z = R / W^(1/3). Damage and knockback fall off steeply with distance. Rule of thumb in-game: damage ∝ 1/R² within the blast radius, and a rapid cutoff past it.
+Heat transfer: burning damage scales with temperature difference; surfaces ignite when their flammability threshold is exceeded for a set duration (wood 300°C, cloth 250°C, stone never).
+Lightning: current takes the path of least resistance. Wet targets and metal conduct (extra damage and chain). Insulators (rubber, dry wood, crystal) block.
+Falling and collision damage: damage = max(0, (v_impact − 7.7) × 35). Being thrown into a wall is as dangerous as being hit.
+Structural destruction: buildings and pillars are fractured meshes (use a fracture tool such as Unity's built-in destruction workflows or a mesh-slicing asset). Break threshold depends on material strength: wood < brick < stone < reinforced ruin stone < Crown crystal.
+4.3 Ragdoll and Hit Reaction
+• Use active ragdolls: the character is animated until an impulse exceeds a threshold, then blends to physics.
+• Impulse thresholds: small hit (flinch), medium (stagger), large (knockdown), huge (launched).
+• Recovery: get-up animation after 1.5 seconds. Players can air-recover by spending 20 MP to dodge mid-air.
+4.4 Environment Physics
+• Water: buoyancy and drag (swimming slows you; being soaked boosts lightning damage).
+• Ice: friction coefficient drops to 0.05, so characters slide.
+• Wind: applies a continuous force to light objects, characters, and projectiles.
+• Fire: spreads by flammability, produces smoke that obscures vision, and rises with convection.
+• Gravity spells: change local gravity vectors (be careful with floating-point stability; clamp forces).
+4.5 "Fun Over Realism" Dials
+Pure realism would make a fireball do 1 damage or kill instantly. Use a Realism Slider in the game settings:
+• Arcade (0.3): exaggerated knockback, forgiving damage.
+• Standard (0.6): default.
+• Simulation (1.0): full formula-based damage; higher lethality; no regen.
+5. Aura, Atmosphere, and Suspense
+5.1 The Aura System
+Each mage has a visible Aura, a colored energy field around the body.
+• Aura color = dominant school (red-orange for fire, ice-blue for water, violet-white for lightning, green-gold for nature, black-violet for shadow, silver-white for time).
+• Aura size = current Aura meter (0-100). At 100, the aura blazes into a full-body corona and screen-edge vignette.
+• Aura as information: the opponent can read your aura. A flickering, shrinking aura means low mana. A pulsing aura means you are charging something dangerous.
+5.2 The Suspense Director
+A hidden system called the Tension Director tracks match state and adjusts atmosphere in real time:
+Tension Level
+Trigger
+Effects
+0 Calm
+Start of round
+Wind, birds, ambient music
+1 Alert
+First damage
+Low drums, darker light
+2 Pressure
+HP below 50%
+Heartbeat audio, slight screen vignette, narrower FOV
+3 Dread
+God spell begins charging
+Music drops out; one sustained note; sky changes; ground trembles
+4 Climax
+Ultra-Max spell chant
+Time slows 10-20%, choir, thunder, camera shake, aura flares
+5 Aftermath
+After a devastating impact
+Ringing tinnitus, muffled audio, dust, slow-mo hit-stop
+5.3 Cinematic Moments
+• Hit-stop: freeze frames (0.05-0.15s) on big hits.
+• Kill-cam: the final blow replays from three angles.
+• Dynamic camera: subtle camera lean toward the caster during chants; wide pull-back during area spells.
+• Weather synchronization: storms, ashfall, and eclipse conditions change with the duel (and can be spell-triggered).
+5.4 Audio-Visual Tells
+Every god-tier or higher spell has a three-stage tell: (1) sound cue, (2) ground or sky telegraph, (3) aura change. A well-designed tell is what makes a spell fair and scary.
+6. Audio Design: Chanting, Casting, and Impact
+6.1 Spell Chanting
+• Each spell has a chant script in an invented language called Old Veyric. Chants are syllabic and rhythmic. Example (original): "Kar-vael ith soren dach." (meaning: Ember, rise and take me.)
+• Chant length scales with tier: Basic 0.3s, Mid 0.8s, Devastating 2s, God 4s, Ultra-Max 8s.
+• Voices: record or synthesize three voice sets per gender (youthful, mature, ancient). Use AI voice tools for prototyping; for release, consider hiring voice actors.
+• Layered chant: as the chant builds, add octave harmonies and a choir bed.
+6.2 Sound Layers for Each Spell
+1.  Charge (rising tone or crackle)
+2.  Cast (whoosh, burst, or impact)
+3.  Travel (Doppler-shifted whine or roar)
+4.  Impact (layered: transient + body + tail)
+5.  Aftermath (debris, fire, ringing)
+6.3 Spatial Audio
+• Use 3D audio with distance attenuation and a low-pass filter on far sounds.
+• Reverb zones per arena (stone hall, open sky, cave).
+• Speed of sound delay for distant explosions (about 343 m/s). A blast at 100 m is heard ~0.3s after the flash.
+• Concussive hits trigger tinnitus and muffling for 2-5 seconds.
+6.4 Music
+Adaptive layered score: percussion, strings, brass, choir, and a signature theme. Each Tension Level adds or removes stems. Each faction has its own motif.
+7. Graphics Pipeline: Getting High-Quality Visuals
+7.1 Render Setup in Unity
+• Render pipeline: HDRP for maximum realism on PC; URP for mobile and wide compatibility.
+• Lighting: baked global illumination plus real-time sun. Use light probes and reflection probes.
+• Post-processing: bloom, ACES tonemapping, color grading, depth of field, motion blur, chromatic aberration (very light), vignette, film grain (subtle).
+• Volumetrics: volumetric fog and god rays are the single biggest boost to atmosphere.
+• Materials: use PBR with normal, roughness, and metallic maps. Add wetness and dust shaders.
+• VFX: use VFX Graph (GPU particles) for fire, lightning, smoke, embers, and debris. Combine particles with mesh effects, distortion (heat haze), and light sources attached to spells.
+• Decals: scorch marks, craters, frost, and cracks that persist.
+7.2 Character Look
+• Realistic proportions, cloth simulation on robes (Unity Cloth or a physics-driven alternative), hair, and layered materials.
+• Subsurface scattering for skin, emissive materials for rune-marked skin and aura glow.
+7.3 Prompts for AI Concept Art (paste into your Google AI tool)
+Arena concept prompt:
+"Photorealistic cinematic concept art of a ruined circular stone dueling arena at dusk, a cracked glowing crystalline star hanging in a stormy sky, volumetric god rays, scattered embers, wet stone floor reflecting firelight, 35mm film look, ultra-detailed, dramatic lighting, no text, no watermark."
+Character prompt:
+"Photorealistic full-body concept of a battle-worn mage in layered weathered robes with glowing ember-orange rune scars along the forearms, standing in wind with ash floating around, cinematic rim lighting, shallow depth of field, realistic cloth and skin detail, original character design."
+Spell effect reference prompt:
+"Realistic photograph-style reference of a spiraling column of fire and lightning, sparks, smoke, shockwave ring on dusty ground, high-speed camera look, dramatic."
+Tip: AI tools generate reference images, not game-ready assets. Use them for mood boards, textures (after cleanup), and to guide your artists or asset-store choices.
+7.4 Performance Targets
+• PC: 60 FPS at 1080p on a mid-range GPU. Use LODs, GPU instancing, particle budgets (max 20,000 active GPU particles per frame in Duel mode; 8,000 in Battle Royale).
+• Add quality presets: Low, Medium, High, Ultra.
+8. The Tier System and Originality Rule
+8.1 Tiers
+Tier
+Count
+Mana
+Chant
+Role
+Common (Tier 1-3)
+835
+5-60
+0.2-1s
+Core toolkit; combos
+Devastating (Tier 4)
+100
+80-180
+1.5-3s
+Strong, area-affecting, can swing a duel
+God (Tier 5)
+50
+250-400
+3-5s
+Match-defining; needs Aura 60+
+Ultra-Max God (Tier 6)
+15
+500 + full Aura
+6-10s
+Reality-warping; one per match; huge risk
+Total: 835 + 100 + 50 + 15 = 1,000 spells (Part 2 and 3 expand this to the full system; the generator in Part 2 produces the 835 common spells as a combinatorial matrix).
+8.2 Balance Principles
+• Cost = risk. Bigger spells expose the caster (Focus drop, long chant, big mana, cooldown).
+• Everything has a counter. Wards, dodges, interrupts, terrain, or counter-spells.
+• Rock-paper-scissors layer: Fire > Nature > Water > Fire (soft), Lightning > Water, Shadow > Spirit, Time > Everything but only briefly.
+• Aura gating: Tier 5+ requires Aura. Aura comes from action, not time, which prevents passive camping.
+8.3 The Originality Rule (Copyright Safety)
+When creating or renaming a spell, check that it passes all three:
+1.  Name test: the name is not a name from any book, film, or game (avoid famous existing spell names entirely).
+2.  Description test: the lore and wording are your own.
+3.  Mechanic twist: the combination of delivery type, damage type, and side effect is unique to your game.
+Generic concepts (fireball, lightning bolt, healing, invisibility) are not owned by anyone. Specific named expressions, characters, and distinctive designs are. Make your names and details your own and you are fine. For a commercial release, have a lawyer check your final list.
+End of Part 1. Part 2 follows: the spell generator, 15 Ultra-Max God spells, and 50 God spells.
+VOLUME 1, PART 2: THE SPELL SYSTEM
+9. The 835 Common Spells: The Spell Matrix
+Writing 835 hand-made spells would be slow and hard to balance. Instead the game uses a Spell Matrix: a generator that combines three ingredient lists into spells, then a designer hand-tunes any that feel weak, boring, or broken. This is how many large games keep huge spell counts consistent.
+Formula: 11 Schools × 5 Forms × 15 Modifiers = 825 generated spells, plus 10 hand-made Starter spells = 835 Common spells.
+9.1 The 11 Schools
+#
+School
+Damage Type
+Signature Feel
+1
+Ember
+Fire
+Heat, ignition, blast
+2
+Tide
+Cold / Water
+Pressure, slow, freeze
+3
+Storm
+Lightning / Wind
+Speed, chain, stun
+4
+Root
+Poison / Nature
+Growth, heal, trap
+5
+Umbra
+Shadow
+Drain, blind, curse
+6
+Chrono
+Time
+Slow, rewind, delay
+7
+Gravity
+Force / Gravity
+Push, pull, crush
+8
+Spirit
+Spirit
+Summon, possess, haunt
+9
+Sonic
+Sound
+Shockwave, silence, resonance
+10
+Crystal
+Aether / Light
+Reflect, refract, shield
+11
+Iron
+Metal / Physical
+Piercing, weight, armor
+9.2 The 5 Forms
+Form
+Behavior
+Base Cost
+Base Cast
+Lance
+Fast single projectile or beam
+15 MP
+0.3s
+Burst
+Area explosion at a point
+30 MP
+0.6s
+Bulwark
+Wall, ward, or shield
+25 MP
+0.5s
+Domain
+Lingering field or trap on the ground
+40 MP
+0.8s
+Rite
+Self-buff, summon, or curse
+35 MP
+0.7s
+9.3 The 15 Modifiers
+Modifier
+Effect
+Cost Mult.
+Piercing
+Ignores 50% of wards
+×1.2
+Homing
+Curves toward target (limited turn rate)
+×1.3
+Splitting
+Divides into 3-5 smaller copies
+×1.4
+Lingering
+Effect lasts 3× longer, 40% less damage per tick
+×1.1
+Chained
+Jumps to up to 3 nearby targets or surfaces
+×1.3
+Reflecting
+Bounces off surfaces
+×1.2
+Delayed
+Detonates after 2s, can be set as a trap
+×0.9
+Rapid
+3× fire rate, 50% damage each
+×1.2
+Heavy
+2× mass, more knockback, slower
+×1.3
+Silent
+No chant sound, dimmer aura tell
+×1.5
+Cursed
+Adds a debuff (Weaken or Hex)
+×1.2
+Warded
+Spell shields the caster for 1s on cast
+×1.2
+Volatile
+Explodes when destroyed; unstable damage
+×1.0
+Parasitic
+Heals the caster for 20% of damage dealt
+×1.4
+Echoing
+Re-casts itself once at 60% power after 1.5s
+×1.5
+9.4 Naming Convention (Original Names)
+A name is built as [Modifier Word] [School Word] [Form Word]. Each school, form, and modifier has a vocabulary list so names feel unique. Examples:
+Generated Name
+Combination
+Result
+Seeking Cinderlance
+Ember + Lance + Homing
+Fire bolt that curves toward the target
+Splintering Hailburst
+Tide + Burst + Splitting
+Ice explosion that fragments into shards
+Chaincall Thunderwall
+Storm + Bulwark + Chained
+Lightning wall that arcs to nearby enemies
+Gravewilt Rootfield
+Root + Domain + Cursed
+Poison thicket that weakens enemies
+Hollow Echo-Rite
+Umbra + Rite + Echoing
+Shadow buff that triggers twice
+Mourning Bellburst
+Sonic + Burst + Delayed
+Delayed sound shockwave
+Heavy Ironlance
+Iron + Lance + Heavy
+Slow, hard-hitting spear
+Vocabulary lists (partial; the generator in Part 3 holds the full lists):
+• Ember words: Cinder, Ash, Pyre, Forge, Kindle, Scorch, Blaze, Smolder, Slag.
+• Tide words: Hail, Brine, Rime, Undertow, Frost, Gale-of-Salt, Ebb, Glacier.
+• Storm words: Thunder, Arc, Volt, Squall, Tempest, Skybolt, Static.
+• Root words: Thorn, Bloom, Briar, Rot, Canopy, Sap, Marrow-vine.
+• Umbra words: Hollow, Dusk, Veil, Murk, Wraith, Nightfall, Gloom.
+• Chrono words: Hourglass, Pendulum, Stall, Dusk-tick, Ripple, Moment.
+• Gravity words: Anchor, Well, Crush, Tether, Weight, Plunge.
+• Spirit words: Soul, Shade, Whisper, Lantern, Revenant, Echo-ghost.
+• Sonic words: Bell, Hymn, Chord, Toll, Shriek, Drone, Resonance.
+• Crystal words: Prism, Facet, Gleam, Shard, Lattice, Mirror.
+• Iron words: Rivet, Anvil, Spike, Bulwark-steel, Chain, Hammer.
+9.5 The 10 Hand-Made Starter Spells
+These are taught in the Prologue and are available to every player.
+1.  Emberbolt: a fast, weak fire bolt. 15 MP. Sets dry things alight.
+2.  Frost Veil: a thin frozen shield that blocks one projectile.
+3.  Spark Step: short-range teleport dash with a lightning crackle (mobility).
+4.  Thornbind: vines root an enemy for 1.5s.
+5.  Hush: a small Sonic burst that silences casts for 1s.
+6.  Shadow Drink: drains 30 HP and returns half to the caster.
+7.  Weighted Palm: gravity push that shoves the opponent 6m back.
+8.  Mirror Palm: a Crystal ward that reflects the next spell at 50% power.
+9.  Mend: slow, short heal over time (Root).
+10.  Lantern Call: a Spirit scout that reveals the opponent's location and aura through walls for 5s.
+9.6 Rarity, Drops, and Mastery
+Common spells are unlocked by use. Cast a spell 25 times to reach Mastery 1, 100 for Mastery 2, 300 for Mastery 3. Each mastery level gives a small bonus (lower mana cost, faster chant, or a new visual flourish). Spells can be Awakened by Battle Royale drops (Part 3), which add a hidden modifier.
+10. The 15 Ultra-Max God Spells (Tier 6)
+These are the rarest and most terrifying spells in the game. Rules for all 15:
+• Mana: 500 and a full Aura bar (100).
+• Chant: 6-10 seconds, during which the caster is rooted and exposed.
+• Limit: one Ultra-Max cast per player per match.
+• Interrupt: any damage during the first half of the chant cancels it (the caster loses all Aura).
+• Tell: the sky changes, the music drops out, time slows 10-20%, and the caster's aura becomes a full-body corona.
+• Unlock: Story trials and rare Battle Royale relic drops.
+#
+Name
+School
+What It Does
+Counter
+1
+Sundering Dawn
+Ember
+A second sun forms overhead; a beam of white fire sweeps the arena in a 12 second burn. Melts stone, ignites the air.
+Take cover behind Crystal or Tide barriers; break the chant.
+2
+Tideheart Covenant
+Tide
+A 10 m wall of seawater erupts from the arena edge and floods everything. Drowns, crushes, carries debris at high speed.
+High ground, ice platforms, a freeze-wave spell.
+3
+Thousand-Thunder Verdict
+Storm
+A lattice of lightning fills the sky and strikes marked spots every 0.5s for 8s.
+Stand on insulating crystal ground; drop wet status.
+4
+Verdant Cataclysm
+Root
+The ground erupts into a living forest; huge roots grapple, entangle, and crush.
+Fire spells; Sonic shockwaves that shatter wood.
+5
+Eclipse of Names
+Umbra
+Total darkness. The opponent's spell names and cooldown icons are erased; their spells misfire 30% of the time for 15s.
+Light and Crystal spells; Lantern Call.
+6
+Stillworld
+Chrono
+Time stops for 6s. The caster may move and cast, but all damage they deal is stored and released the instant time resumes.
+Time Anchor ward; stored damage can be pre-dodged by moving out of lines of fire.
+7
+Singularity Garden
+Gravity
+A dense point forms and pulls debris, spells, and bodies inward; crushing force near the core.
+Mobility spells, Anchor wards, flying.
+8
+Hollow Choir's Last Verse
+Spirit
+A legion of 20 spectral choristers surrounds the opponent and sings; each verse drains HP and Focus.
+Banishing ward; Silence.
+9
+Worldbreaker Chord
+Sonic
+A resonant pulse matches the arena's natural frequency, shattering all structures and armor.
+Silence; stand outside the shockwave rings.
+10
+Crystal Sovereign
+Crystal
+The arena becomes faceted crystal. All spells (including the caster's enemies') are reflected and refracted for 10s.
+Force-type shatter; avoid casting.
+11
+Iron Apocalypse
+Iron
+A storm of meteoric iron spears falls for 10s; each does heavy impact damage.
+Wards, magnetism spells, cover.
+12
+Phoenix Paradox
+Ember + Spirit
+If the caster would die in the next 20s, they instead rise from ash at full HP with a shockwave.
+Silence during the chant; Banishing ward.
+13
+Mirror Crown
+Aether
+Copies the opponent's best three spells for 20s.
+Don't cast big spells; bait, then switch.
+14
+Veil of Unmaking
+Aether
+Erases terrain and active spells within a 25 m sphere. The area is gone for 10s (hole in space).
+Leave the zone; air mobility.
+15
+Heartbeat of Veyrath
+Aether
+The arena itself becomes the caster. Three pulses of reality-warping force, each stronger, sweep through the stage.
+Survive all three pulses; the third can be dodged at the center.
+Design notes:
+• Spell 6 (Stillworld) is dramatic but fair: the victim sees every attack frozen in the air and has a chance to plan. In multiplayer, the victim gets a "Time Anchor" prompt that lets them place a single move during the freeze.
+• Spell 12 (Phoenix Paradox) is a comeback spell. It should be rare and loud.
+• Each Ultra-Max has a unique cinematic camera and sound mix (Section 6) and a persistent scar on the arena after use (a crater, a petrified patch, a permanent crack in the sky).
+• Ending C requires owning all 15.
+11. The 50 God Spells (Tier 5)
+God spells are match-defining but not match-ending. Rules:
+• Mana: 250-400. Requires Aura 60+.
+• Chant: 3-5s. The caster's Focus drops to 0 during the chant.
+• Visual: aura blazes, ground telegraph appears.
+• Cooldown: 45-90s.
+11.1 Ember God Spells
+#
+Name
+Effect
+1
+Pyre of the Hundred Kings
+A ring of fire expands from the caster, burning everything it touches.
+2
+Slagrain
+Molten metal rains in a 15 m area for 5s.
+3
+Cinderstorm Aegis
+A spinning wall of embers shields the caster and burns attackers.
+4
+Dragonless Maw
+A giant fire jaw closes on a target point.
+5
+Forgeheart Overload
+Caster's body superheats, dealing aura damage to anything within 5 m.
+11.2 Tide God Spells
+#
+Name
+Effect
+6
+Rimefall Cathedral
+A giant ice dome with icicle spikes traps the enemy.
+7
+Maelstrom Cradle
+A whirlpool forms, pulling and spinning targets.
+8
+Glacier Drift
+A moving wall of ice slides across the arena.
+9
+Pressure of the Deep
+Gravity-like crushing water pressure at a target point.
+10
+Frozen Mirror Lake
+Coats the arena in ice; friction drops, spells slide.
+11.3 Storm God Spells
+#
+Name
+Effect
+11
+Skybolt Hammer
+A single huge lightning bolt with a massive shockwave.
+12
+Cyclone Crown
+A tornado ring circles the caster and flings the opponent.
+13
+Static Cage
+Charged field that shocks anything moving inside it.
+14
+Ballad of Thunder
+A rhythmic series of 12 bolts landing at beats.
+15
+Wind-Sundered Sky
+A shear wind slices through the arena (damage in lines).
+11.4 Root God Spells
+#
+Name
+Effect
+16
+Titan Thorn Bastion
+A fortress of thorns grows and fires barbs.
+17
+Marrow Bloom
+Poison flowers explode in a chain across the ground.
+18
+Wild Hunt Pack
+Summons 5 spectral beasts that hunt the enemy.
+19
+Greenmantle's Mercy
+A huge heal over 8s (can be interrupted).
+20
+Rotwind Plague
+A cloud of spores that stacks poison.
+11.5 Umbra God Spells
+#
+Name
+Effect
+21
+Nightfall Descent
+Blots out all light; vision range falls to 8 m for the enemy.
+22
+Shadow Self
+Creates a copy that fights for 15s.
+23
+Hollow Chain Curse
+Binds two targets; damage to one hits both.
+24
+Umbral Maw
+A void mouth swallows projectiles and spits them back.
+25
+Soulthirst
+Drains HP across a wide area and heals the caster.
+11.6 Chrono God Spells
+#
+Name
+Effect
+26
+Hourglass Trap
+Slows time to 25% in a sphere for 6s.
+27
+Rewind Echo
+Returns the caster to their position, HP, and MP from 6s ago.
+28
+Temporal Rift
+Opens two portals; objects traveling through are delayed.
+29
+Pendulum Judgment
+A swinging scythe of time-edge sweeps the arena.
+30
+Stolen Minute
+Reduces the enemy's cooldowns' progress by 30s.
+11.7 Gravity God Spells
+#
+Name
+Effect
+31
+Crushing Anchor
+Raises gravity to 5 g in a circle (slows, damages).
+32
+Skyfall Plunge
+Flings the target high then slams them down.
+33
+Orbit Cage
+Debris rings orbit the enemy, striking them continually.
+34
+Weightless Dominion
+Removes gravity in the arena; physics goes wild.
+35
+Mass Collapse
+Compresses an area into a dense point that explodes.
+11.8 Spirit God Spells
+#
+Name
+Effect
+36
+Revenant Procession
+Summons 10 ghost warriors for 12s.
+37
+Lantern Court
+Spirit lanterns reveal and weaken enemies.
+38
+Soul Tether
+Link to the enemy; damage you take is split.
+39
+Possession Gambit
+Briefly takes control of the enemy's movement (3s).
+40
+Grave Choir Echo
+Sings the target's damage back at them.
+11.9 Sonic, Crystal, and Iron God Spells
+#
+Name
+Effect
+41
+Shatterbell
+A shockwave that breaks wards and structures.
+42
+Silence of Stone
+Silences a 20 m zone for 6s.
+43
+Resonant Lance
+A beam that amplifies against crystal or metal.
+44
+Prism Cascade
+A crystal beam splits into 7 colored beams with different effects.
+45
+Facet Fortress
+A crystal fortress that reflects and amplifies spells.
+46
+Light's Verdict
+A pillar of searing light with a long afterburn.
+47
+Anvil of Ages
+A giant iron hammer falls from the sky.
+48
+Spearstorm Barrage
+40 iron spears launch in a pattern.
+49
+Chainbind Colossus
+A chain golem rises to grapple and crush.
+50
+Armor of the Last Smith
+Gives the caster heavy armor (65% reduction) for 8s.
+End of Part 2. Part 3 follows: 100 Devastating spells, Battle Royale, bots, drops, and Unity code.
+VOLUME 1, PART 3: DEVASTATING SPELLS, BATTLE ROYALE, AND UNITY BUILD
+12. The 100 Devastating Spells (Tier 4)
+Rules: 80-180 MP, 1.5-3s chant, cooldown 20-45s. No Aura required, but each cast adds Aura to the caster. All have a visible telegraph and a counter.
+#
+Name
+School
+Effect
+1
+Hellforge Spiral
+Ember
+A spiral of fire advances along the ground, leaving burning slag.
+2
+Ashen Comet
+Ember
+A flaming rock drops from the sky with a large blast.
+3
+Furnace Breath
+Ember
+A cone of intense flame; ignites everything flammable.
+4
+Pyrebloom Mines
+Ember
+Plants 6 fire mines that blossom into pillars of flame.
+5
+Scorchwake Charge
+Ember
+Caster dashes forward leaving a wall of fire.
+6
+Magma Fist
+Ember
+A giant molten fist punches the target area.
+7
+Inferno Pillar
+Ember
+A tall column of fire follows the target for 4s.
+8
+Cinder Phalanx
+Ember
+Summons 5 flame soldiers that march forward.
+9
+Sunflare Nova
+Ember
+A blinding radial explosion; blinds and burns.
+10
+Burning Oath
+Ember
+Caster loses HP each second but deals double fire damage for 8s.
+11
+Tsunami Lash
+Tide
+A wave sweeps the ground and knocks targets down.
+12
+Glacier Spear
+Tide
+A large ice javelin that freezes on impact.
+13
+Blizzard Veil
+Tide
+A snowstorm that cuts visibility and slows.
+14
+Riptide Snare
+Tide
+Water tendrils pull the target toward the caster.
+15
+Frostbite Sphere
+Tide
+A floating cold orb that freezes things near it.
+16
+Drowning Bell
+Tide
+A bubble of water traps the target; escape needs Focus.
+17
+Hailstone Volley
+Tide
+20 ice stones fall in a zone.
+18
+Steam Burst
+Tide
+Fire plus water; a scalding cloud.
+19
+Icebound Prison
+Tide
+A cage of ice that must be broken.
+20
+Chain Tempest
+Storm
+Lightning arcs between up to 6 targets or surfaces.
+21
+Skyfork Strike
+Storm
+A forked bolt hits three marked points.
+22
+Gale Lance
+Storm
+A pressurized wind spear that pierces wards.
+23
+Thunderclap Ring
+Storm
+An expanding shockwave ring that stuns.
+24
+Ion Veil
+Storm
+A charged cloud that damages anyone who casts inside it.
+25
+Stormcaller's Whip
+Storm
+A long lightning whip with sweeping hits.
+26
+Lightning Rod Trap
+Storm
+A rod that draws all nearby lightning to it.
+27
+Dust Devil Legion
+Storm
+5 small tornadoes that wander toward enemies.
+28
+Overcharge Pulse
+Storm
+A massive burst that also damages the caster slightly.
+29
+Strangler Garden
+Root
+Vines grow rapidly and root and squeeze.
+30
+Venomthorn Volley
+Root
+12 poison thorns in a fan.
+31
+Rootquake
+Root
+The ground ripples and throws targets up.
+32
+Spore Bomb
+Root
+A bursting pod releases a poison cloud.
+33
+Barkskin Fortress
+Root
+A wooden wall that regenerates.
+34
+Hungry Vine Net
+Root
+A net that drags enemies into thorns.
+35
+Pollen Fury
+Root
+Pollen cloud that confuses aim.
+36
+Lifeblood Surge
+Root
+Strong heal plus a damage buff.
+37
+Mossgrave Mire
+Root
+Turns ground to swamp; movement halved.
+38
+Void Spike
+Umbra
+A silent black spike from below the target.
+39
+Shadow Hounds
+Umbra
+3 shadow hounds track and bite.
+40
+Dread Mantle
+Umbra
+Scares; enemies in range cannot approach.
+41
+Whisper of Ruin
+Umbra
+Marks the target; all damage to them +25%.
+42
+Black Tide
+Umbra
+A wave of darkness that drains MP.
+43
+Soulbrand
+Umbra
+A mark that detonates after 4s.
+44
+Nightmare Lens
+Umbra
+Reverses the target's controls for 3s.
+45
+Vampiric Fog
+Umbra
+A fog that heals the caster inside it.
+46
+Eclipsing Palm
+Umbra
+A blast that dims lights and blinds.
+47
+Frozen Second
+Chrono
+Stops one target for 1.5s.
+48
+Aging Touch
+Chrono
+Weakens the target's regen and speed.
+49
+Echo Barrage
+Chrono
+Repeats the last 3 spells you cast.
+50
+Time Pocket
+Chrono
+A small slow-time bubble that traps projectiles.
+51
+Hurried Ruin
+Chrono
+Speeds up spell effects on the enemy (DoTs tick 3× faster).
+52
+Chronal Snare
+Chrono
+Delays the target's cast by 2s.
+53
+Memory Loop
+Chrono
+Forces the target to repeat their last move.
+54
+Bleeding Hours
+Chrono
+A debuff that drains HP as the clock ticks.
+55
+Clockwork Cage
+Chrono
+A cage of gears that grinds and slows.
+56
+Meteor Drop
+Gravity
+Compresses air above the target and slams down.
+57
+Pressure Crush
+Gravity
+Rapidly rising weight; must break free.
+58
+Tether Slam
+Gravity
+Pulls the target and slams them into the ground.
+59
+Lead Rain
+Gravity
+Heavy projectiles fall in an area.
+60
+Shockfloor
+Gravity
+The ground rises and falls like a wave.
+61
+Orbital Debris
+Gravity
+Rocks orbit the caster, then fire outward.
+62
+Zero-G Hurl
+Gravity
+Lifts and throws a target.
+63
+Gravity Spear
+Gravity
+A spear that pulls enemies toward its tip.
+64
+Dense Step
+Gravity
+Caster becomes heavy; immune to knockback for 5s.
+65
+Banshee Wail
+Spirit
+A scream that stuns and damages Focus.
+66
+Phantom Legion
+Spirit
+6 spirits fight for 8s.
+67
+Spirit Lash
+Spirit
+A whip of spirit energy that ignores armor.
+68
+Haunted Ground
+Spirit
+A field that drains HP each second.
+69
+Ghostfire Lance
+Spirit
+A cold blue flame that burns MP.
+70
+Soul Rend
+Spirit
+Tears a chunk of HP and returns it as MP.
+71
+Ancestor's Guard
+Spirit
+Spectral shield that absorbs 300 damage.
+72
+Lantern Swarm
+Spirit
+Flying lanterns that explode on contact.
+73
+Wraith Dive
+Spirit
+Caster goes intangible for 1.5s (dodge).
+74
+Subsonic Hammer
+Sonic
+An invisible blast; strong knockback.
+75
+Cathedral Bell
+Sonic
+A huge bell sound that disorients.
+76
+Shrieking Wall
+Sonic
+A wall that damages anything passing through.
+77
+Resonant Shatter
+Sonic
+Destroys one structure or ward instantly.
+78
+Drumroll Barrage
+Sonic
+A rapid sequence of small shockwaves.
+79
+Siren Lull
+Sonic
+Slows enemy movement with song.
+80
+Echo Cannon
+Sonic
+A blast that bounces off walls.
+81
+Dissonance Field
+Sonic
+Casting inside costs double MP.
+82
+Thunder Drum
+Sonic
+A ground-shaking drum pulse.
+83
+Prism Lance
+Crystal
+A beam that refracts through walls.
+84
+Shardstorm
+Crystal
+A swirling cloud of glass shards.
+85
+Mirror Maze
+Crystal
+Creates decoy reflections of the caster.
+86
+Gem Heart Barrier
+Crystal
+A strong shield that explodes when broken.
+87
+Refraction Net
+Crystal
+A net of light that redirects projectiles.
+88
+Diamond Dive
+Crystal
+Caster crashes down encased in crystal.
+89
+Radiant Flare
+Crystal
+A bright burst; blinds and weakens shadows.
+90
+Crystal Spire
+Crystal
+A spire that grows and impales.
+91
+Fractal Bloom
+Crystal
+A crystal explosion that spawns smaller ones.
+92
+Ironclad Charge
+Iron
+A heavy armored rush that bowls over targets.
+93
+Chain Whip Storm
+Iron
+Spinning chains hit everything around the caster.
+94
+Magnet Crush
+Iron
+Pulls metal objects into the target.
+95
+Blade Rain
+Iron
+30 blades fall in an area.
+96
+Siege Bolt
+Iron
+A huge long-range bolt; high damage, slow reload.
+97
+Spiked Cage
+Iron
+A cage that damages anything that touches it.
+98
+Forged Avatar
+Iron
+A temporary iron golem ally.
+99
+Rust Curse
+Iron
+Degrades enemy wards and armor.
+100
+Molten Rivet Barrage
+Iron
+Hot metal rivets fired in rapid waves.
+13. Battle Royale Mode: Ashfall Royale
+13.1 Overview
+30 mages (you plus 29 bots in single-player; up to 30 humans in online play later) are dropped onto the Shattered Crown, an island that is slowly falling apart. Last mage standing wins. Match length: 15-20 minutes.
+13.2 The Island: 9 Biomes
+Biome
+Terrain
+Hazards
+Notable Loot
+Cinder Reach
+Volcanic rock, lava rivers
+Eruptions, ash clouds
+Ember relics
+Saltglass Shallows
+Tidal flats, ice shelves
+Flooding, thin ice
+Tide relics
+Skyspire Cliffs
+Tall peaks
+Lightning storms, strong wind
+Storm relics
+Verdant Maw
+Jungle and swamp
+Poison spores, vines
+Root relics
+Lantern Catacombs
+Cave network
+Darkness, spirits
+Umbra and Spirit relics
+Clockless Ruins
+Broken city
+Time anomalies
+Chrono relics
+Gravewind Plains
+Open fields
+Gravity wells
+Gravity relics
+Choir Cathedral
+Giant ruined hall
+Echoes, sonic traps
+Sonic relics
+The Crown Core (center)
+Crystal crater
+All hazards; endgame
+God and Ultra-Max vault
+13.3 The Collapse (Shrinking Zone)
+The Skyfall Rings replace a normal shrinking circle. Every 3 minutes a section of the island is struck by a Crown fragment and becomes lethal (lava, void, or storm depending on biome). Players hear a warning bell 30s before and see sky fire.
+Phase
+Time
+Safe Area
+Damage Outside
+1
+0:00-3:00
+100%
+None
+2
+3:00-6:00
+70%
+10 HP/s
+3
+6:00-9:00
+45%
+20 HP/s
+4
+9:00-12:00
+25%
+35 HP/s
+5
+12:00-15:00
+10% (Crown Core only)
+60 HP/s
+6
+15:00+
+Final arena, 30 m
+Sudden death
+13.4 Looting and Drops
+No fixed loadout. You start with the 10 Starter spells and your Aura Core. Everything else is found.
+Drop types:
+1.  Spell Tomes: teach a spell for the match. Rarity colors: white (Common), blue (Devastating), gold (God), crimson-white shimmering (Ultra-Max).
+2.  Relic Crates: a random mix of mana potions, wards, and Tomes. Opened with a 3s channel (a risk, since you are exposed and the crate makes noise and light).
+3.  Crownshard Airdrops: a falling star every 4 minutes drops a guaranteed God Tome; everyone sees it land.
+4.  Fallen Mage Drops: defeated bots and players drop 1-2 of the spells they held.
+5.  Aura Shrines: stand in one for 10s to fill 40 Aura.
+6.  Crown Vault (Phase 5 only): opens at the Crown Core and holds one Ultra-Max Tome. Whoever takes it is marked on the map for all remaining players.
+Drop table (per Relic Crate):
+Result
+Chance
+Common Tome
+55%
+Devastating Tome
+25%
+Mana or Health Draught
+12%
+Ward Charm (blocks one spell)
+5%
+God Tome
+3%
+Ultra-Max
+0% (vault or event only)
+Awakened Tomes: 10% of Tomes are Awakened, adding a hidden modifier (Piercing, Echoing, Parasitic, etc., chosen from the Modifier list) as a bonus.
+13.5 Inventory
+• 6 spell slots + 1 Ultimate slot + 3 consumables.
+• Picking up a new spell when full requires swapping one out (dropped item is visible on the ground).
+• Spells can level up during a match by casting them (3 tiers of small bonuses).
+13.6 Battle Royale Events
+Random events keep matches fresh: Eclipse Hour (everyone's aura is hidden), Wild Aether (spells cost half but misfire 20%), Thunderhead (lightning strikes random players), Grave Tide (spirits rise and attack everyone), Gravity Gale (random gravity shifts).
+13.7 Progression (Out of Match)
+• XP from placement, kills, and survival time.
+• Unlocks: cosmetics (robes, auras, chants), emotes, arena skins, titles.
+• No pay-to-win: all spells come from in-match drops or Story Trials.
+14. Bots (AI Opponents)
+Since all other players are bots, bot quality is the heart of the game.
+14.1 AI Architecture
+Use a Utility AI + Behavior Tree hybrid:
+• Perception: line of sight, hearing (casting sounds, explosions), aura reading, memory of last-known positions.
+• Utility scoring: each possible action (attack, flee, loot, heal, hide, flank, ambush) gets a score based on HP, MP, distance, known enemy spells, zone position, and personality.
+• Behavior tree: executes the chosen action with realistic timing.
+• Reaction delay: bots have a human-like reaction time (180-450 ms depending on difficulty) so they can be dodged and outplayed.
+14.2 Difficulty Levels
+Level
+Reaction
+Aim
+Uses combos?
+Reads Aura?
+Novice
+600 ms
+Poor
+No
+No
+Adept
+450 ms
+Fair
+Rarely
+Rarely
+Veteran
+300 ms
+Good
+Often
+Yes
+Archmage
+180 ms
+Excellent
+Yes
+Yes, plus baits
+14.3 Personalities
+Each bot gets a personality that changes its choices. Examples: Aggressor (rushes), Sniper (long-range), Coward (hides and heals), Trickster (traps, illusions), Hoarder (loots first, fights late), Duelist (seeks 1v1s), Vulture (waits for others to fight, then strikes).
+14.4 Bot Names and Backstories
+Every bot has a name, faction, and one-line backstory shown on the kill screen, e.g. "Brannoc Vell: Emberhold exile who has never lost a duel he could see coming." Generate 200 of these with your AI tool using the prompt in Section 16.
+14.5 Fair Play
+Bots do not cheat: no wallhack, no infinite mana, no perfect aim. They follow the same physics and rules as the player.
+15. Unity Architecture and Code
+15.1 Project Structure
+Assets/
+  _Game/
+    Scripts/
+      Core/ (GameManager, MatchController, TensionDirector)
+      Spells/ (SpellData, SpellRunner, SpellProjectile, SpellEffects)
+      Physics/ (ImpactSystem, BlastSystem, FireSystem)
+      AI/ (BotBrain, Perception, UtilityScorer)
+      Player/ (PlayerController, CastingController, AuraSystem)
+      UI/ (HUD, LoadoutMenu, SigilDraw)
+    Data/Spells/ (ScriptableObjects, 1000 assets)
+    VFX/ (VFX Graph assets)
+    Audio/ (Chants, SFX, Music stems)
+    Arenas/ Characters/ Prefabs/
+15.2 Spell Data (ScriptableObject)
+using UnityEngine;
+
+public enum SpellTier { Common, Devastating, God, UltraMax }
+public enum Delivery { Projectile, Beam, Area, Wall, Field, SelfBuff, Summon }
+
+[CreateAssetMenu(menuName = "Aethercrown/Spell")]
+public class SpellData : ScriptableObject
+{
+    public string displayName;
+    [TextArea] public string lore;
+    public string school;
+    public SpellTier tier;
+    public Delivery delivery;
+
+    [Header("Cost and Timing")]
+    public float manaCost = 20f;
+    public float chantTime = 0.5f;
+    public float cooldown = 3f;
+    public float auraRequired = 0f;
+
+    [Header("Physics")]
+    public float massKg = 1f;
+    public float speed = 25f;       // m/s
+    public float dragCoeff = 0.4f;
+    public float areaM2 = 0.05f;
+    public float blastRadius = 0f;
+    public float impulseNs = 300f;  // N*s applied on hit
+    public float heatKelvin = 0f;
+
+    [Header("Damage")]
+    public float baseDamage = 40f;
+    public string damageType;
+
+    [Header("Presentation")]
+    public GameObject vfxPrefab;
+    public AudioClip chantClip, castClip, impactClip;
+}
+15.3 Physics-Based Projectile
+using UnityEngine;
+
+[RequireComponent(typeof(Rigidbody))]
+public class SpellProjectile : MonoBehaviour
+{
+    public SpellData data;
+    Rigidbody rb;
+    const float AirDensity = 1.225f;
+
+    void Awake()
+    {
+        rb = GetComponent<Rigidbody>();
+        rb.mass = data.massKg;
+        rb.useGravity = true;
+    }
+
+    public void Launch(Vector3 dir) => rb.linearVelocity = dir.normalized * data.speed;
+
+    void FixedUpdate()
+    {
+        // Quadratic drag: F = 0.5 * rho * Cd * A * v^2
+        Vector3 v = rb.linearVelocity;
+        float speed = v.magnitude;
+        if (speed < 0.01f) return;
+        float dragForce = 0.5f * AirDensity * data.dragCoeff * data.areaM2 * speed * speed;
+        rb.AddForce(-v.normalized * dragForce, ForceMode.Force);
+    }
+
+    void OnCollisionEnter(Collision c)
+    {
+        ImpactSystem.Apply(c, data, rb.linearVelocity);
+        if (data.blastRadius > 0f) BlastSystem.Explode(transform.position, data);
+        Destroy(gameObject);
+    }
+}
+15.4 Impact and Blast Systems
+using UnityEngine;
+
+public static class ImpactSystem
+{
+    public static void Apply(Collision c, SpellData d, Vector3 velocity)
+    {
+        // Kinetic energy-based damage, scaled by spell type
+        float ke = 0.5f * d.massKg * velocity.sqrMagnitude;
+        float damage = d.baseDamage + 0.002f * ke;
+
+        var health = c.collider.GetComponentInParent<Health>();
+        if (health != null) health.Take(damage, d.damageType);
+
+        var body = c.rigidbody;
+        if (body != null)
+            body.AddForceAtPosition(velocity.normalized * d.impulseNs,
+                c.GetContact(0).point, ForceMode.Impulse);
+    }
+}
+
+public static class BlastSystem
+{
+    public static void Explode(Vector3 center, SpellData d)
+    {
+        var hits = Physics.OverlapSphere(center, d.blastRadius);
+        foreach (var h in hits)
+        {
+            float r = Mathf.Max(0.5f, Vector3.Distance(center, h.transform.position));
+            // Inverse-square falloff inside the radius
+            float falloff = Mathf.Clamp01(1f / (r * r)) * d.blastRadius;
+            var rb = h.attachedRigidbody;
+            if (rb != null)
+                rb.AddExplosionForce(d.impulseNs * falloff, center, d.blastRadius, 0.3f, ForceMode.Impulse);
+            var hp = h.GetComponentInParent<Health>();
+            if (hp != null) hp.Take(d.baseDamage * Mathf.Clamp01(falloff), d.damageType);
+        }
+    }
+}
+Note: property names such as linearVelocity are for Unity 6; in older versions use velocity. Always check against your installed version.
+15.5 Spell Matrix Generator (Editor Script)
+#if UNITY_EDITOR
+using UnityEditor;
+using UnityEngine;
+
+public static class SpellMatrixGenerator
+{
+    static readonly string[] Schools = { "Ember","Tide","Storm","Root","Umbra","Chrono","Gravity","Spirit","Sonic","Crystal","Iron" };
+    static readonly string[] Forms = { "Lance","Burst","Bulwark","Domain","Rite" };
+    static readonly string[] Mods = { "Piercing","Homing","Splitting","Lingering","Chained","Reflecting","Delayed","Rapid","Heavy","Silent","Cursed","Warded","Volatile","Parasitic","Echoing" };
+    static readonly float[] FormCost = { 15, 30, 25, 40, 35 };
+    static readonly float[] ModMult = { 1.2f,1.3f,1.4f,1.1f,1.3f,1.2f,0.9f,1.2f,1.3f,1.5f,1.2f,1.2f,1.0f,1.4f,1.5f };
+
+    [MenuItem("Aethercrown/Generate 825 Spells")]
+    public static void Generate()
+    {
+        AssetDatabase.StartAssetEditing();
+        for (int s = 0; s < Schools.Length; s++)
+        for (int f = 0; f < Forms.Length; f++)
+        for (int m = 0; m < Mods.Length; m++)
+        {
+            var spell = ScriptableObject.CreateInstance<SpellData>();
+            spell.school = Schools[s];
+            spell.displayName = $"{Mods[m]} {Schools[s]} {Forms[f]}"; // replace with vocabulary names
+            spell.tier = SpellTier.Common;
+            spell.manaCost = FormCost[f] * ModMult[m];
+            AssetDatabase.CreateAsset(spell, $"Assets/_Game/Data/Spells/{s}_{f}_{m}.asset");
+        }
+        AssetDatabase.StopAssetEditing();
+        AssetDatabase.SaveAssets();
+    }
+}
+#endif
+16. How to Use Your AI Tools Step by Step
+1.  Create the Unity project (Unity 6, HDRP template for realism or URP for broad support). Make the folder structure from 15.1.
+2.  Paste sections of this document into your AI assistant one at a time and ask it to write the matching scripts (for example: "Write PlayerController.cs for the controls in Section 3.3").
+3.  Generate concept art with the prompts in Section 7.3 and keep the best as your mood board.
+4.  Build one arena and one spell first (Emberbolt). Get the cast, projectile, hit, and sound working before adding more. Add spells in batches of 20.
+5.  Run the matrix generator to create all 825 Common spells, then hand-edit names and values.
+6.  Add VFX and sound per tier. Reuse VFX by school and recolor to save time.
+7.  Build the bot brain (Section 14) and test 1v1 first, then expand to 30 bots.
+8.  Playtest and tune. Balance numbers are starting points; expect to change most of them.
+Helpful prompts for the AI assistant:
+"You are a senior Unity gameplay programmer. Using the SpellData ScriptableObject below, write a CastingController that supports quick-cast, hold-to-chant, and sigil-cast. Include mana checks, cooldowns, and events for audio and VFX hooks."
+"Write a Unity Utility AI system for a magic duel bot with personalities, reaction delay, and perception. Include a difficulty enum and a Debug overlay."
+"Generate 200 original fantasy mage names with a faction and a one-line backstory each. Avoid names from any existing book, film, or game."
+17. Roadmap for Future Volumes
+This document is Volume 1. These volumes can be written next, one at a time:
+Volume
+Contents
+2
+Full spell encyclopedia: stats, lore line, VFX/audio notes for every spell
+3
+Story script: dialogue, cutscenes, all Warden duels, all 3 endings
+4
+Level and arena design: every arena and biome, layout, hazards
+5
+UI/UX: every menu, HUD layout, controller mappings, accessibility
+6
+Audio bible: all chants in Old Veyric with phonetics, music cues
+7
+Bot AI deep dive: behaviors, tuning tables, test scenarios
+8
+Networking, matchmaking, anti-cheat (for online play)
+9
+Art bible and VFX recipes per school
+10
+Production plan, milestones, QA, launch
+Next best step: tell me which volume you want first, or ask for the full Volume 2 spell entries, starting with the 15 Ultra-Max spells in full detail (stats, chant text in Old Veyric, VFX recipe, sound recipe, and counter-play).
+End of Volume 1.

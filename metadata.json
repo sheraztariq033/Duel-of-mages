@@ -1,0 +1,6 @@
+{
+  "name": "AETHERCROWN: Duel of the Last Mages",
+  "description": "3D physics-driven magic duel and 30-mage Battle Royale set across ruined real-world architectural monuments beneath the falling Aethercrown, featuring 1,000 spells, fixed-timestep simulation, and adaptive tension.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
